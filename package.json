@@ -24,6 +24,6 @@
     "playwright": "1.65.1",
     "prettier": "3.10.1",
     "typescript": "7.0.2",
-    "wrangler": "4.166.0"
+    "wrangler": "4.168.0"
   }
 }
