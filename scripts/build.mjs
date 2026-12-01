@@ -147,7 +147,8 @@ export async function build({
     for (const f of await readdir(join(dir, folder)))
       if (/^(OFL|LICENSE).*\.txt$/i.test(f)) await cp(join(dir, folder, f), join(out, folder, f));
   // The viewer and what it imports. Pretext and js-yaml are build tools only.
-  for (const f of ['viewer.js', 'render.js', 'crease.js', 'crease/geometry.js']) {
+  const crease = (await readdir(join(REPO, 'src/crease'))).filter((f) => f.endsWith('.js')).map((f) => `crease/${f}`);
+  for (const f of ['viewer.js', 'render.js', 'crease.js', ...crease]) {
     await mkdir(dirname(join(out, f)), { recursive: true });
     await cp(join(REPO, 'src', f), join(out, f));
   }

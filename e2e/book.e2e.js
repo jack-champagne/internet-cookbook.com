@@ -209,6 +209,70 @@ test('keyboard: arrows, Home and End turn pages', async () => {
   await page.waitForFunction(() => window.book().visiblePages.join() === '1', null, { timeout: 5000 });
 });
 
+test('pointer: drag, flick, tap, cancel and hover peel', async () => {
+  const { page } = desktop;
+  // Viewport position of a page-local point (x, y in page widths and heights)
+  // on side +1 (right of the spine) or -1 (left).
+  const at = (side, x, y) =>
+    page.evaluate(
+      ([side, x, y]) => {
+        const b = window.book(),
+          r = b.canvas.getBoundingClientRect();
+        const lx = b.spineX + side * x * b.W,
+          ly = b.top + y * b.H;
+        return { x: r.left + (lx * r.width) / b.width, y: r.top + (ly * r.height) / b.height };
+      },
+      [side, x, y],
+    );
+  const state = () => page.evaluate(() => ({ pages: window.book().visiblePages.join(), mode: window.book().mode }));
+  const settled = (pages) =>
+    page.waitForFunction((p) => window.book().mode === 'idle' && window.book().visiblePages.join() === p, pages, {
+      timeout: 5000,
+    });
+  const pause = (ms) => page.waitForTimeout(ms);
+  /** Drag between page-local points; slowly (a pause, then a tiny move) or as a quick flick. */
+  const drag = async (side, from, to, { slow }) => {
+    const a = await at(side, ...from),
+      z = await at(side, ...to);
+    await page.mouse.move(a.x, a.y);
+    await page.mouse.down();
+    await page.mouse.move(z.x, z.y, { steps: slow ? 12 : 3 });
+    if (slow) {
+      await pause(150);
+      await page.mouse.move(z.x + 1, z.y);
+    }
+    await page.mouse.up();
+  };
+  await page.evaluate(() => window.book().goTo(4));
+  await settled('4,5');
+
+  // A slow drag past halfway turns the page; one short of halfway falls back.
+  await drag(1, [0.98, 0.5], [-0.8, 0.5], { slow: true });
+  await settled('6,7');
+  await drag(-1, [0.98, 0.5], [0.6, 0.5], { slow: true });
+  await settled('6,7');
+  // A quick flick turns the page however little it moved.
+  await drag(1, [0.98, 0.6], [0.75, 0.6], { slow: false });
+  await settled('8,9');
+  // A tap on the edge turns it too; a press in the middle of a page grabs nothing.
+  const edge = await at(-1, 0.98, 0.5);
+  await page.mouse.click(edge.x, edge.y);
+  await settled('6,7');
+  const middle = await at(1, 0.5, 0.5);
+  await page.mouse.move(middle.x, middle.y);
+  await page.mouse.down();
+  assert.equal((await state()).mode, 'idle', 'nothing grabbed in the middle of a page');
+  await page.mouse.up();
+
+  // Hovering a corner lifts it a little; moving away lays it down.
+  const corner = await at(1, 0.98, 0.98);
+  await page.mouse.move(corner.x, corner.y);
+  await page.waitForFunction(() => window.book().mode === 'peel', null, { timeout: 5000 });
+  await page.mouse.move(middle.x, middle.y);
+  await settled('6,7');
+  assert.equal(await page.evaluate(() => window.book().turn), null);
+});
+
 test('accessible name says which pages are showing', async () => {
   const { page } = desktop;
   await page.evaluate(() => window.book().goTo(4));

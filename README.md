@@ -11,7 +11,7 @@ Live at **[internet-cookbook.com](https://internet-cookbook.com)**.
 | Path | What it is |
 |---|---|
 | `books/internet-cookbook/` | The book — **content**: `book.yaml` (what's in it, in order), `theme.yaml` (its design), recipes and pages in Markdown, `art/`, `fonts/` |
-| `src/crease.js`, `src/crease/` | Page-turning engine (`crease/geometry.js`: the fold geometry) |
+| `src/crease.js`, `src/crease/` | Page-turning engine: `crease.js` (the `Book` API, turn state, animation), `crease/geometry.js` (fold maths), `draw.js` (drawing a frame), `shadows.js`, `paint.js`, `pages.js` (page rasters), `input.js` (pointer and keys) |
 | `src/content/` | Reads and validates the book: YAML, Markdown, units, theme |
 | `src/layout/`, `src/render.js` | Typesetter (with Pretext) and page drawing |
 | `src/preflight.js` | Layout checks run before publishing |
