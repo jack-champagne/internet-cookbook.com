@@ -12,7 +12,13 @@
     "skipLibCheck": true
   },
   "files": [
+    "src/crease.js",
     "src/crease/geometry.js",
+    "src/crease/pages.js",
+    "src/crease/paint.js",
+    "src/crease/shadows.js",
+    "src/crease/draw.js",
+    "src/crease/input.js",
     "src/content/markdown.js",
     "src/content/units.js",
     "src/content/errors.js",

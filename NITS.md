@@ -140,7 +140,7 @@ shareable while preventing someone selling them.
   (`public/index.html`). Replaced by `book.yaml` + build (spec). **→ done in 0.3.0: `books/internet-cookbook/book.yaml` and `npm run build`.**
 - [x] **[medium] `public/crease.js` is ~1,000 lines mixing geometry, input,
   animation and rendering.** Split into modules (geometry, input, renderer,
-  shadows) behind the same public API. **→ done in #10: geometry extracted to crease/geometry.js; input and rendering stay in one class for now.**
+  shadows) behind the same public API. **→ done: geometry extracted in #10; the rest split into drawing, shadows, page rasters and input modules in the crease cleanup, with `crease.js` keeping the `Book` API, turn state and animation. Verified pixel-identical before and after (2,256 frames in eight configurations at 1× and 2×), plus a new pointer test (drag, flick, tap, cancel, hover peel).**
 - [x] **[medium] Private members used from outside**: tests call
   `_turnSpec` / `_setPoint`. Add a small documented testing hook
   (e.g. `book.debugFrame(dir, start, point)`). **→ done in #5 (debugFrame, turnFor).**
@@ -149,7 +149,7 @@ shareable while preventing someone selling them.
   `crease.js`. Move design into `theme.yaml` (spec) and name the shading
   constants as options. **→ shading strengths are a `shadows` option since #10; templates, colours, cover and endpaper design are in `theme.yaml` since 0.3.0.**
 - [x] **[medium] No type checking.** Add JSDoc types and `tsc --checkJs
-  --noEmit` in CI; the geometry and layout data structures benefit most. **→ done in #11: strict JSDoc checking of crease/geometry.js and recipe-md.js (extend tsconfig.json as modules gain types).**
+  --noEmit` in CI; the geometry and layout data structures benefit most. **→ done in #11: strict JSDoc checking of crease/geometry.js and recipe-md.js (extend tsconfig.json as modules gain types). All of crease.js and its modules are checked since the crease cleanup.**
 - [x] **[medium] No lint or formatting.** Add ESLint (flat config) and
   Prettier, run in CI. **→ done in #11 (ESLint + Prettier, `npm run lint`, CI job).**
 - [x] **[low] Module-level state**: `fontsReady` and an unbounded `tintCache`
