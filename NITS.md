@@ -4,7 +4,7 @@ Full audit of the repository, its history and the deployed site, 2026-11-20.
 Every finding is listed, from blockers to polish. Each item says what is
 wrong, why it matters, and the fix, followed by its outcome (**→ …**).
 
-**Status (2026-11-22, 0.3.0):** 59 of 60 items done or decided. No blockers
+**Status (2026-12-04, 0.4.0):** 59 of 60 items done or decided. No blockers
 remain. The book is built from `book.yaml` and `theme.yaml`, with a reader-mode
 article at every address, frozen layouts and preflight. One item is the
 owner's: the family's own recipes and art. (The name check is done; a lawyer's
