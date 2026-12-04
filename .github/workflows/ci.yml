@@ -114,8 +114,13 @@ jobs:
   preview:
     name: Preview (pull request)
     needs: [test, browsers, lint-workflows, lint]
-    # Branches in this repository only: forks don't get deploy secrets.
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    # Branches in this repository only, and not Dependabot's: neither forks nor
+    # Dependabot runs get the deploy secrets. The test job still checks the
+    # deploy with a dry run.
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
