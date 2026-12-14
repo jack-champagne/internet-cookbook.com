@@ -8,6 +8,7 @@ import { existsSync } from 'node:fs';
 import * as playwright from 'playwright';
 import { loadBook } from '../src/content/load.js';
 import { parseDocument } from '../src/content/markdown.js';
+import { MEASURE } from '../src/layout/text.js';
 import { serve, ORIGIN } from '../scripts/lib/serve.mjs';
 import { BROWSER } from './helpers.js';
 
@@ -74,12 +75,13 @@ for (const edition of ['book', 'phone']) {
 
   test(`${edition}: typesetting quality on every document`, async () => {
     const r = await page.evaluate(
-      async ([b, e]) => {
+      async ([b, e, scale]) => {
         const { layout: L } = await window.layoutEdition(b, e);
         const c = document.createElement('canvas').getContext('2d');
+        // Measured at the layout's own scale; see preflight's measurer.
         const width = (it) => {
-          c.font = it.font.replace(/([\d.]+)px/, (_, n) => `${n * 3}px`);
-          return c.measureText(it.text).width / 3;
+          c.font = it.font.replace(/([\d.]+)px/, (_, n) => `${n * scale}px`);
+          return c.measureText(it.text).width / scale;
         };
         const out = { pastMargin: [], intoImage: 0, badSpaces: 0, loneNotes: 0 };
         for (const pg of L.pages) {
@@ -102,7 +104,7 @@ for (const edition of ['book', 'phone']) {
         }
         return out;
       },
-      [book, edition],
+      [book, edition, MEASURE],
     );
     assert.deepEqual(r.pastMargin, [], 'text past the margin');
     assert.equal(r.intoImage, 0, 'text running into a wrapped image');
@@ -127,6 +129,39 @@ test('preflight catches a character the fonts lack, in a real layout', async () 
   });
   const { report } = await layout(b, 'book');
   assert.ok(report.errors.some((f) => f.rule === 'missing-character' && /U\+03C8/.test(f.message)));
+});
+
+// Preflight re-measures every line. If it measures at a different scale from
+// the layout, canvas's whole-pixel rounding makes some lines that fit look up
+// to two points too wide. A few hundred lines of ordinary text, in every
+// style a recipe uses, give it plenty of chances to disagree.
+test('preflight agrees with the layout about which lines fit', async () => {
+  const words = (
+    'the a of and to in with until for over then add stir cook bake heat butter sugar flour eggs milk cream ' +
+    'onion garlic pepper salt water oven pan bowl dish minutes hour gently slowly well smooth golden tender ' +
+    'refrigerator thoroughly occasionally completely temperature chocolate cinnamon nutmeg Cuisinart ' +
+    'handwritten fragrant simmering browned softened incorporated reheating'
+  ).split(' ');
+  let seed = 7;
+  const next = () => (seed = (seed * 48271) % 2147483647);
+  const sentence = () => {
+    const n = 6 + (next() % 12);
+    const s = Array.from({ length: n }, () => words[next() % words.length]).join(' ');
+    return s[0].toUpperCase() + s.slice(1) + (next() % 3 ? '.' : ',');
+  };
+  const paragraph = (n) => Array.from({ length: n }, sentence).join(' ');
+  const steps = Array.from({ length: 12 }, (_, i) => `${i + 1}. **Step ${i + 1}.** ${paragraph(4)}`).join('\n');
+  const doc = parseDocument(
+    `---\ntitle: Fixture\n---\n\n${paragraph(6)}\n\n## Method\n\n${steps}\n\n${paragraph(600)}\n\n> ${paragraph(3)}\n`,
+  );
+  const b = structuredClone(book);
+  b.chapters[0].entries[1].doc = doc;
+  const flagged = [];
+  for (const edition of ['book', 'phone']) {
+    const { report } = await layout(b, edition);
+    for (const f of report.errors) if (f.rule === 'margin') flagged.push(`${edition} p${f.page}: ${f.message}`);
+  }
+  assert.deepEqual(flagged, [], 'preflight flags lines the layout fitted');
 });
 
 test('margins mirror: inside on the left of right pages, on the right of left pages', async () => {

@@ -3,16 +3,20 @@
  * of a book loaded by Node and passed in as plain data.
  */
 import { resolveTemplate } from '../content/theme.js';
-import { loadFonts, loadImages } from '../layout/text.js';
+import { loadFonts, loadImages, MEASURE } from '../layout/text.js';
 import { layoutBook, bookImages } from '../layout/book.js';
 import { preflight } from '../preflight.js';
 
-/** Text width in points as the browser draws it (measured at 3x to avoid pixel rounding). */
+/**
+ * Text width in points, measured at the same MEASURE scale the layout uses.
+ * At any other scale canvas rounds glyph widths differently, and preflight
+ * would flag lines the layout correctly fitted (up to ~2 pt on a long line).
+ */
 const measurer = () => {
   const c = /** @type {CanvasRenderingContext2D} */ (document.createElement('canvas').getContext('2d'));
   return (/** @type {string} */ text, /** @type {string} */ font, /** @type {number} */ letterSpacing = 0) => {
-    c.font = font.replace(/([\d.]+)px/, (_, n) => `${Number(n) * 3}px`);
-    const w = c.measureText(text).width / 3;
+    c.font = font.replace(/([\d.]+)px/, (_, n) => `${Number(n) * MEASURE}px`);
+    const w = c.measureText(text).width / MEASURE;
     return w + (letterSpacing ? letterSpacing * Math.max(0, [...text].length - 1) : 0);
   };
 };
