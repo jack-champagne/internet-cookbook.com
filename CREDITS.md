@@ -9,16 +9,21 @@ terms contributors agree to.
 
 | File | Source | Notes |
 |---|---|---|
-| `books/internet-cookbook/chapters/hearth-and-home/hamburg-and-rice.md` | Method from Jack Champagne's family cooking | Quantities, rice method, times and wording drafted with an AI assistant from that method; to be checked by the family. |
-| `books/internet-cookbook/chapters/hearth-and-home/shepherds-pie.md` | Placeholder | A standard shepherd's pie written with an AI assistant as test content; replace with the family's own version. |
-| `books/internet-cookbook/intro.md` | Placeholder | Welcome page drafted with an AI assistant; replace with the family's own words. |
+| `books/internet-cookbook/chapters/suppers/hamburg-and-rice.md` | Jack Champagne | Quantities, rice method and times drafted with an AI assistant from Jack's method. |
+| `books/internet-cookbook/chapters/desserts/apple-crisp.md` | Gramma (Jane Champagne) | Transcribed from her recipe card. |
+| `books/internet-cookbook/chapters/desserts/carrot-cake.md` | Gramma | Transcribed from her recipe card. |
+| `books/internet-cookbook/chapters/desserts/mascarpone-cheesecake.md` | Gramma | Transcribed from her recipe card. |
+| `books/internet-cookbook/chapters/desserts/kahlua-cheesecake.md` | Gramma | Ingredients transcribed from her recipe card; the method is still to come. |
+| `books/internet-cookbook/chapters/desserts/chocolate-lava-cake.md` | Dad | Transcribed from his recipe card. |
+| `books/internet-cookbook/chapters/desserts/famous-cookies.md` | Lillian | Transcribed from her recipe. |
+| `books/internet-cookbook/intro.md` | Jack Champagne | Lightly edited from Jack's words. |
 
 ## Illustrations
 
 | File | Source | Notes |
 |---|---|---|
-| `books/internet-cookbook/art/shepherds-pie.svg` | Placeholder | Generated in code for this project with an AI assistant (2026-11-20); not traced from any image. Replace with family art. |
-| `books/internet-cookbook/art/rosemary.svg` | Placeholder | As above. Also used on the covers, endpapers and `site/static/social.png`. |
+| `books/internet-cookbook/art/box.svg`, `box-wide.svg` | Placeholder | Empty frames where drawings will go. |
+| `site/static/social.png` | Placeholder | Shows a rosemary sprig generated in code with an AI assistant (2026-11-20), from the earlier placeholder art. |
 | `site/static/favicon.svg` | Project | Drawn in code for this project. |
 
 AI-assisted material may not be eligible for copyright in some jurisdictions;

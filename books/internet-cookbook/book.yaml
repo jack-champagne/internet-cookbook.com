@@ -7,22 +7,29 @@ license: # of the recipes, writing and art (the code is Apache-2.0)
   url: https://creativecommons.org/licenses/by-nc/4.0/
 theme: theme.yaml
 cover:
-  art: art/rosemary.svg
+  art: art/box-wide.svg # placeholder until there is cover art
 
 front:
   - toc # table of contents, generated
   - page: intro.md
 
 chapters:
-  - title: Hearth & Home
+  - title: Suppers
     opener:
-      art: art/rosemary.svg
+      art: art/box-wide.svg
     entries:
-      - recipe: chapters/hearth-and-home/shepherds-pie.md
-        plate:
-          art: art/shepherds-pie.svg
-          caption: Shepherd’s pie, fresh from the oven
-      - recipe: chapters/hearth-and-home/hamburg-and-rice.md
+      - recipe: chapters/suppers/hamburg-and-rice.md
+
+  - title: Desserts
+    opener:
+      art: art/box-wide.svg
+    entries:
+      - recipe: chapters/desserts/apple-crisp.md
+      - recipe: chapters/desserts/carrot-cake.md
+      - recipe: chapters/desserts/mascarpone-cheesecake.md
+      - recipe: chapters/desserts/kahlua-cheesecake.md
+      - recipe: chapters/desserts/chocolate-lava-cake.md
+      - recipe: chapters/desserts/famous-cookies.md
 
 back:
   - colophon # credits page, generated
