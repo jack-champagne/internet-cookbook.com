@@ -1,14 +1,15 @@
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { loadBook } from '../src/content/load.js';
 import { escape, isoDuration, renderArticle, recipeData, sitePages } from '../src/html.js';
+import { sampleIO } from '../e2e/fixtures/sample-book.js';
 
-const REAL = new URL('../books/internet-cookbook/', import.meta.url);
 const SITE = 'https://internet-cookbook.com';
 let book, pie, hamburg;
 before(async () => {
-  book = await loadBook({ readText: (p) => readFile(new URL(p, REAL), 'utf8') });
+  book = await loadBook(sampleIO);
+  // The sample's licence has no link; give it one so the licence tests below see it carried through.
+  book.license = { name: 'CC BY-NC 4.0', url: 'https://creativecommons.org/licenses/by-nc/4.0/' };
   [pie, hamburg] = book.chapters[0].entries;
 });
 

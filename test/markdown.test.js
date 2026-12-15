@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseRecipe, parseInline, parseAttrs } from '../src/content/markdown.js';
+import { samplePath } from '../e2e/fixtures/sample-book.js';
 
 test('parseAttrs: flags, values and quoted values', () => {
   assert.deepEqual(parseAttrs('place=right width=40% wrap'), { place: 'right', width: '40%', wrap: true });
@@ -89,13 +90,8 @@ test('front matter is YAML: nested times, quoting, and clear errors', () => {
   assert.throws(() => parseRecipe('---\n- a\n- b\n---\n'), /key: value/);
 });
 
-test("the shipped shepherd's pie recipe parses", () => {
-  const r = parseRecipe(
-    readFileSync(
-      new URL('../books/internet-cookbook/chapters/hearth-and-home/shepherds-pie.md', import.meta.url),
-      'utf8',
-    ),
-  );
+test("the sample book's shepherd's pie recipe parses", () => {
+  const r = parseRecipe(readFileSync(samplePath('chapters/hearth-and-home/shepherds-pie.md'), 'utf8'));
   assert.equal(r.meta.title, "Shepherd's Pie");
   const lists = r.blocks.filter((b) => b.type === 'list');
   assert.equal(lists.length, 2);

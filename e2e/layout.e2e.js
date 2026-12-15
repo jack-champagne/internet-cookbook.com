@@ -3,7 +3,9 @@
 // quality on every document in every edition.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, mkdtemp, rm, cp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { existsSync } from 'node:fs';
 import * as playwright from 'playwright';
 import { loadBook } from '../src/content/load.js';
@@ -11,13 +13,27 @@ import { parseDocument } from '../src/content/markdown.js';
 import { MEASURE } from '../src/layout/text.js';
 import { serve, ORIGIN } from '../scripts/lib/serve.mjs';
 import { BROWSER } from './helpers.js';
+import { copySample } from './fixtures/sample-book.js';
 
 const REPO = new URL('../', import.meta.url).pathname;
-const BOOK = new URL('../books/internet-cookbook/', import.meta.url).pathname;
+const REAL = `${REPO}books/internet-cookbook/`;
+const io = (/** @type {string} */ dir) => ({
+  readText: (/** @type {string} */ p) => readFile(dir + p, 'utf8'),
+  exists: (/** @type {string} */ p) => existsSync(dir + p),
+});
 
-let browser, page, book;
+// Two books: the sample, whose recipes these tests know (see
+// fixtures/sample-book.js), and the real one, which must pass preflight and
+// draw like its published layout. The browser is served one folder holding
+// the sample and the real book's art; where a name is in both, the sample's
+// file is kept, so the real book's art should use names of its own.
+let browser, page, book, real, BOOK;
 before(async () => {
-  book = await loadBook({ readText: (p) => readFile(BOOK + p, 'utf8'), exists: (p) => existsSync(BOOK + p) });
+  BOOK = (await mkdtemp(join(tmpdir(), 'layout-book-'))) + '/';
+  await copySample(BOOK);
+  await cp(`${REAL}art`, `${BOOK}art`, { recursive: true, force: false });
+  book = await loadBook(io(BOOK));
+  real = await loadBook(io(REAL));
   browser = await playwright[BROWSER].launch();
   const context = await browser.newContext();
   await serve(context, { repo: REPO, book: BOOK });
@@ -28,7 +44,10 @@ before(async () => {
   await page.waitForFunction(() => typeof window.layoutEdition === 'function');
   assert.deepEqual(errors, []);
 });
-after(() => browser?.close());
+after(async () => {
+  await browser?.close();
+  if (BOOK) await rm(BOOK, { recursive: true, force: true });
+});
 
 const layout = (b, edition) => page.evaluate(([b, e]) => window.layoutEdition(b, e).then((r) => r), [b, edition]);
 
@@ -115,7 +134,7 @@ for (const edition of ['book', 'phone']) {
 
 for (const edition of ['book', 'phone']) {
   test(`${edition}: preflight finds no errors in the real book`, async () => {
-    const { report } = await layout(book, edition);
+    const { report } = await layout(real, edition);
     assert.deepEqual(report.errors, []);
   });
 }
@@ -214,7 +233,7 @@ test(
   },
   async () => {
     const dist = new URL('../dist/layout/', import.meta.url);
-    for (const edition of book.editions) {
+    for (const edition of real.editions) {
       const frozen = JSON.parse(await readFile(new URL(`${edition}.json`, dist), 'utf8'));
       const r = await page.evaluate(
         async ([b, e, frozen]) => {
@@ -242,7 +261,7 @@ test(
           }
           return { differing, entries: JSON.stringify(live.entries) };
         },
-        [book, edition, frozen],
+        [real, edition, frozen],
       );
       assert.equal(r.count, undefined, `${edition}: page count differs (rebuild dist/)`);
       assert.deepEqual(r.differing, [], `${edition}: pages drawn differently from the published layout`);

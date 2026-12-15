@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs';
 import { parseLength, parseTrim, parsePercent, attrLength, parseUnicodeRange, inRanges } from '../src/content/units.js';
 import { loadBook, allEntries, slugify } from '../src/content/load.js';
 import { resolveTemplate } from '../src/content/theme.js';
+import { sampleIO } from '../e2e/fixtures/sample-book.js';
 
 const REAL = new URL('../books/internet-cookbook/', import.meta.url);
 const realIO = {
@@ -42,6 +43,19 @@ test('the real book loads, with every asset present', async () => {
   const book = await loadBook(realIO);
   assert.equal(book.title, 'Internet Cookbook');
   assert.deepEqual(book.license, { name: 'CC BY-NC 4.0', url: 'https://creativecommons.org/licenses/by-nc/4.0/' });
+  assert.deepEqual(book.editions, ['book', 'phone']);
+  const addresses = allEntries(book).map((e) => e.address);
+  assert.equal(new Set(addresses).size, addresses.length, 'every address is different');
+  assert.ok(
+    addresses.some((a) => a.startsWith('/recipes/')),
+    'it holds recipes',
+  );
+});
+
+test('the sample book loads, with every asset present', async () => {
+  const book = await loadBook(sampleIO);
+  assert.equal(book.title, 'Internet Cookbook');
+  assert.deepEqual(book.license, { name: 'public domain (CC0)' });
   assert.deepEqual(book.editions, ['book', 'phone']);
   const entries = allEntries(book);
   assert.deepEqual(
