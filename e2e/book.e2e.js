@@ -352,16 +352,16 @@ test('a recipe address opens the book at that recipe', async () => {
 test('turning pages updates the address, title and article', async () => {
   const { page } = desktop;
   const { entries } = await page.evaluate(async () => (await fetch('/layout/book.json')).json());
-  const recipe = entries['/recipes/shepherds-pie/'];
+  const recipe = entries['/recipes/chocolate-lava-cake/'];
   await page.evaluate((n) => window.book().goTo(n), recipe.start);
-  await page.waitForFunction(() => location.pathname === '/recipes/shepherds-pie/', null, { timeout: 5000 });
-  await page.waitForFunction(() => document.querySelector('main h1')?.textContent === "Shepherd's Pie", null, {
+  await page.waitForFunction(() => location.pathname === '/recipes/chocolate-lava-cake/', null, { timeout: 5000 });
+  await page.waitForFunction(() => document.querySelector('main h1')?.textContent === 'Chocolate Lava Cake', null, {
     timeout: 5000,
   });
-  assert.equal(await page.title(), "Shepherd's Pie · Internet Cookbook");
+  assert.equal(await page.title(), 'Chocolate Lava Cake · Internet Cookbook');
   assert.equal(
     await page.getAttribute('link[rel=canonical]', 'href'),
-    'https://internet-cookbook.com/recipes/shepherds-pie/',
+    'https://internet-cookbook.com/recipes/chocolate-lava-cake/',
   );
   await page.evaluate(() => window.book().goTo(1));
   await page.waitForFunction(() => location.pathname === '/', null, { timeout: 5000 });
@@ -376,10 +376,10 @@ test('readers never download the build tools (Pretext, js-yaml) or the book sour
 
 test('reader mode: Readability extracts each recipe whole', async () => {
   // A separate context that ignores the CSP, so the test can inject Readability.
-  const reader = await openBook({ bypassCSP: true, javaScriptEnabled: true }, '/recipes/shepherds-pie/');
+  const reader = await openBook({ bypassCSP: true, javaScriptEnabled: true }, '/recipes/chocolate-lava-cake/');
   try {
     const script = await readFile(`${REPO}node_modules/@mozilla/readability/Readability.js`, 'utf8');
-    for (const path of ['/recipes/shepherds-pie/', '/recipes/hamburg-and-rice/']) {
+    for (const path of ['/recipes/chocolate-lava-cake/', '/recipes/hamburg-and-rice/']) {
       await reader.page.goto(`https://book.test${path}`);
       await reader.page.addScriptTag({ content: script });
       const article = await reader.page.evaluate(() => {
@@ -388,7 +388,7 @@ test('reader mode: Readability extracts each recipe whole', async () => {
         return r && { title: r.title, text: r.textContent };
       });
       assert.ok(article, `${path}: Readability found an article`);
-      assert.match(article.title, /Shepherd's Pie|Hamburg and Rice/);
+      assert.match(article.title, /Chocolate Lava Cake|Hamburg and Rice/);
       assert.match(article.text, /Ingredients/);
       assert.match(article.text, /Method/);
       assert.doesNotMatch(article.text, /Opening the book|Page: auto/, `${path}: the book controls are left out`);

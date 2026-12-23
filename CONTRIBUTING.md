@@ -9,22 +9,22 @@ The book lives in [`books/internet-cookbook/`](books/internet-cookbook/). A reci
 is one Markdown file plus one line in `book.yaml`.
 
 1. Open the chapter's folder, e.g.
-   [`chapters/hearth-and-home/`](books/internet-cookbook/chapters/hearth-and-home/),
+   [`chapters/suppers/`](books/internet-cookbook/chapters/suppers/),
    and choose **Add file → Create new file**.
 2. Name it after the dish, in lower case with dashes: `chicken-soup.md`. The
    name becomes its address: `internet-cookbook.com/recipes/chicken-soup/`.
 3. Start from an existing recipe such as
-   [`hamburg-and-rice.md`](books/internet-cookbook/chapters/hearth-and-home/hamburg-and-rice.md):
+   [`hamburg-and-rice.md`](books/internet-cookbook/chapters/suppers/hamburg-and-rice.md):
    a header between `---` lines (`title`, and any of `serves`, `prep`, `cook`,
-   `total`, `intro`), an intro paragraph, then `## Ingredients` (a `-` list) and
-   `## Method` (a `1.` list). Use `**bold**` for a step's lead-in and
-   `*italics*` sparingly. A paragraph starting `> ` is a handwritten note.
+   `total`, `intro`), a line saying who it's from, then `## Ingredients` (a `-`
+   list) and `## Method` (a `1.` list). Use `**bold**` and `*italics*`
+   sparingly. A paragraph starting `> ` is a handwritten note.
 4. Add it to [`book.yaml`](books/internet-cookbook/book.yaml) under its chapter,
    where it should appear in the book:
 
    ```yaml
        entries:
-         - recipe: chapters/hearth-and-home/chicken-soup.md
+         - recipe: chapters/suppers/chicken-soup.md
    ```
 
    To give it a full-page picture facing it, add a plate:

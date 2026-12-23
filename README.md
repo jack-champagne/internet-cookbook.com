@@ -39,7 +39,7 @@ Live at **[internet-cookbook.com](https://internet-cookbook.com)**.
 book's layout rules (preflight), and writes the site to `dist/`:
 
 - `layout/<edition>.json` — every page, frozen: where each line and picture goes.
-- An HTML page at every address (`/recipes/shepherds-pie/`, `/chapters/…/`), with
+- An HTML page at every address (`/recipes/hamburg-and-rice/`, `/chapters/…/`), with
   the recipe as a plain article that reader mode, search engines and screen
   readers use, and schema.org Recipe data.
 - The viewer, which draws the frozen pages with crease.js and keeps the address
